@@ -16,7 +16,14 @@ export function computeDecorations(
 	offset = 0,
 ): RangeSet<Decoration> {
 	const builder = new RangeSetBuilder<Decoration>();
+	for (const { from, to, className } of sentenceRanges(text, settings)) {
+		builder.add(from + offset, to + offset, Decoration.mark({ class: className }));
+	}
+	return builder.finish();
+}
 
+/** Yields the same sentence ranges and length classes for both text and scrollbar markers. */
+export function* sentenceRanges(text: string, settings: MusicalTextSettings) {
 	const lines = text.split(/(\r?\n)/);
 	let currentOffset = 0;
 
@@ -51,20 +58,19 @@ export function computeDecorations(
 
 			if (wordCount === 0) continue;
 
-			const sentenceStart = processedLineOffset + match.index + offset;
+			const sentenceStart = processedLineOffset + match.index;
 			const leadingWhitespace = sentence.length - sentence.trimStart().length;
 			const contentStart = sentenceStart + leadingWhitespace;
 			const contentEnd = contentStart + trimmedSentence.length;
 
 			if (contentStart < contentEnd) {
-				builder.add(contentStart, contentEnd, Decoration.mark({ class: className }));
+				yield { from: contentStart, to: contentEnd, className };
 			}
 		}
 
 		currentOffset += line.length;
 	}
 
-	return builder.finish();
 }
 
 /** Detects markdown list markers and extracts content */
@@ -110,7 +116,7 @@ export function countWords(sentence: string): number {
 export function getClassForSentence(
 	wordCount: number,
 	settings: MusicalTextSettings,
-): string {
+): "sh-mini" | "sh-short" | "sh-medium" | "sh-long" {
 	if (wordCount < settings.shortThreshold) {
 		return "sh-mini";
 	} else if (wordCount <= settings.mediumThreshold) {
