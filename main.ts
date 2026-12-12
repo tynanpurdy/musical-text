@@ -16,6 +16,7 @@ import {
 import { MusicalTextSettings, SentenceMarkingStyle } from "./src/types";
 import { getContrastingTextColor } from "./src/color-utils";
 import { computeDecorations } from "./src/sentence-detection";
+import { scrollbarMarkers, refreshScrollbarMarkers } from "./src/scrollbar-markers";
 import {
 	DEFAULT_SETTINGS,
 	SentenceHighlighterSettingTab,
@@ -145,6 +146,11 @@ export default class MusicalTextPlugin extends Plugin {
 		this.registerEditorExtension([
 			sentenceHighlighterField,
 			liveHighlightExtension(this),
+			scrollbarMarkers((view) =>
+				this.editorHighlightingMap.get(view) && this.settings.showScrollbarMarkers
+					? this.settings
+					: null,
+			),
 		]);
 
 		this.registerStyles();
@@ -204,7 +210,10 @@ export default class MusicalTextPlugin extends Plugin {
 			this.refreshHighlighting(editor);
 		} else {
 			cm.dispatch({
-				effects: sentenceHighlightEffect.of(RangeSet.empty),
+				effects: [
+					sentenceHighlightEffect.of(RangeSet.empty),
+					refreshScrollbarMarkers.of(null),
+				],
 			});
 		}
 	}
@@ -248,7 +257,12 @@ export default class MusicalTextPlugin extends Plugin {
 			}
 		}
 		const fullDecorations = builder.finish();
-		cm.dispatch({ effects: sentenceHighlightEffect.of(fullDecorations) });
+		cm.dispatch({
+			effects: [
+				sentenceHighlightEffect.of(fullDecorations),
+				refreshScrollbarMarkers.of(null),
+			],
+		});
 	}
 
 	/** Refreshes highlighting in all editors with highlighting enabled */

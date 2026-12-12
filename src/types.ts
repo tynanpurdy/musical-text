@@ -26,6 +26,8 @@ export interface MusicalTextSettings {
 	mediumThreshold: number;
 	longThreshold: number;
 	defaultHighlightingEnabled: boolean;
+	showScrollbarMarkers: boolean;
+	fillScrollbarGaps: boolean;
 	showStatusBarItem?: boolean;
 	showRibbonIcon?: boolean;
 }

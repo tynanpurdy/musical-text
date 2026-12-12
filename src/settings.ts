@@ -134,6 +134,8 @@ export const DEFAULT_SETTINGS: MusicalTextSettings = {
 	mediumThreshold: 7, // words
 	longThreshold: 12, // words
 	defaultHighlightingEnabled: false,
+	showScrollbarMarkers: false,
+	fillScrollbarGaps: false,
 };
 
 /** Settings tab for configuring colors and thresholds */
@@ -175,6 +177,28 @@ export class SentenceHighlighterSettingTab extends PluginSettingTab {
 						await this.plugin.saveSettings();
 					});
 			});
+		new Setting(containerEl)
+			.setName("Scrollbar markers")
+			.setDesc("Show sentence length colors along the editor’s scroll track while highlighting is active")
+			.addToggle((toggle) =>
+				toggle
+					.setValue(this.plugin.settings.showScrollbarMarkers)
+					.onChange(async (value) => {
+						this.plugin.settings.showScrollbarMarkers = value;
+						await this.plugin.saveSettings();
+					}),
+			);
+		new Setting(containerEl)
+			.setName("Fill gaps between scrollbar markers")
+			.setDesc("Extend each marker’s color halfway to the next marker.")
+			.addToggle((toggle) =>
+				toggle
+					.setValue(this.plugin.settings.fillScrollbarGaps)
+					.onChange(async (value) => {
+						this.plugin.settings.fillScrollbarGaps = value;
+						await this.plugin.saveSettings();
+					}),
+			);
 		new Setting(containerEl)
 			.setName("Show status bar icon")
 			.setDesc("Reload app to show changes")
