@@ -33,6 +33,7 @@ You can customize the plugin in Settings → Musical Text:
 
 - Choose a marking style between highlighting, underlining, and text color
 - Enable **Scrollbar markers** to see sentence length colors across the whole note while highlighting is active. When sentences share a spot, the longest length category sets the color.
+- Enable **Fill gaps between scrollbar markers** to color each gap using the nearest marker.
 - Hide status bar button
 - Hide ribbon button
 

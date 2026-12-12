@@ -92,10 +92,20 @@ export function scrollbarMarkers(settingsFor: (view: EditorView) => MusicalTextS
 					track.style.top = `${top}px`;
 					track.style.height = `${height}px`;
 					const markers = track.ownerDocument.createDocumentFragment();
-					for (const [slot, category] of ticks) {
+					const fillGaps = settingsFor(view)?.fillScrollbarGaps;
+					const entries = Array.from(ticks);
+					let nextTop = 0;
+					for (let index = 0; index < entries.length; index++) {
+						const [slot, category] = entries[index];
+						// Each slot is two pixels tall, so its center is 2 * slot + 1.
+						const start = fillGaps && index > 0 ? nextTop : slot * 2;
+						nextTop = fillGaps && index + 1 < entries.length
+							? slot + entries[index + 1][0] + 1
+							: slot * 2 + 2;
 						const tick = track.ownerDocument.createElement("div");
 						tick.className = "musical-text-scrollbar-tick";
-						tick.style.top = `${slot * 2}px`;
+						tick.style.top = `${start}px`;
+						tick.style.height = `${nextTop - start}px`;
 						tick.style.backgroundColor = this.colors[category];
 						markers.appendChild(tick);
 					}
